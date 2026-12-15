@@ -41,12 +41,13 @@ Bedrock is a WordPress boilerplate for developers that want to manage their proj
 
 ## Getting Started
 
-This sample project runs WordPress with PHP's built-in web server and a MySQL database in Docker.
+This sample project runs WordPress with PHP's built-in web server and a MySQL database in Docker. It includes the [Sage](https://roots.io/sage/) starter theme in `web/app/themes/sage`.
 
 ### Requirements
 
 - PHP 8.3 or newer with the `mysqli` extension
 - [Composer](https://getcomposer.org)
+- [Node.js](https://nodejs.org) 22.13 or newer with npm, to build the Sage theme assets
 - [Docker](https://www.docker.com/) with Docker Compose
 
 ### Setup
@@ -73,13 +74,47 @@ This sample project runs WordPress with PHP's built-in web server and a MySQL da
 
    The defaults already match the Docker database and `http://localhost:8000`. Replace the `generateme` keys and salts with values from <https://roots.io/salts.html>.
 
-4. Start the web server:
+4. Install and build the Sage theme:
+
+   ```sh
+   cd web/app/themes/sage
+   composer install
+   npm install
+   npm run build
+   cd -
+   ```
+
+   The theme has its own Composer dependencies (including [Acorn](https://roots.io/acorn/)), separate from the ones in the project root. Its `vendor`, `node_modules` and `public/build` directories are not committed, so this step is needed on every fresh clone.
+
+5. Start the web server:
 
    ```sh
    php -S localhost:8000 -t web
    ```
 
-5. Open <http://localhost:8000> and complete the WordPress installer. The admin is at <http://localhost:8000/wp/wp-admin>.
+6. Open <http://localhost:8000> and complete the WordPress installer. The admin is at <http://localhost:8000/wp/wp-admin>.
+
+7. Activate the theme under **Appearance → Themes → Sage** in the admin.
+
+### Theme development
+
+Sage uses [Blade](https://roots.io/sage/docs/blade-templates/) templates, [Tailwind CSS](https://tailwindcss.com) and [Vite](https://vite.dev). Run these commands from `web/app/themes/sage`:
+
+| Task | Command |
+| --- | --- |
+| Build assets for production | `npm run build` |
+| Start the Vite dev server with hot reloading | `APP_URL=http://localhost:8000 npm run dev` |
+
+`APP_URL` must match `WP_HOME` in `.env`. Keep the PHP web server running alongside the dev server, and run `npm run build` again when you stop it.
+
+| Path in the theme | Contents |
+| --- | --- |
+| `resources/views` | Blade templates |
+| `resources/css`, `resources/js` | Stylesheet and script sources |
+| `app` | Theme setup, filters, service providers and view composers |
+| `public/build` | Compiled assets (generated) |
+
+See the [Sage documentation](https://roots.io/sage/docs/installation/) for more.
 
 ### Database commands
 
@@ -96,6 +131,8 @@ This sample project runs WordPress with PHP's built-in web server and a MySQL da
 - **"Error establishing a database connection"**: check that the container is healthy with `docker compose ps`, and that `DB_HOST` in `.env` is `127.0.0.1:3307`. Use `127.0.0.1`, not `localhost` or `0.0.0.0`.
 - **"Access denied for user 'bedrock'"**: you are probably reaching another MySQL on port 3306. Make sure `DB_HOST` includes the `:3307` port.
 - **Port 3307 is already in use**: change the host side of the port mapping in `docker-compose.yml` (for example `"3308:3306"`) and update `DB_HOST` to match.
+- **"Error locating autoloader"** on the site: run `composer install` in `web/app/themes/sage`.
+- **"Vite manifest not found"** on the site: run `npm run build` in `web/app/themes/sage`.
 
 For more on Bedrock itself, see the [Bedrock installation documentation](https://roots.io/bedrock/docs/installation/).
 
