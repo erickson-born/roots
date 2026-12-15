@@ -80,6 +80,8 @@ Sage runs a Laravel-style application ([Acorn](https://roots.io/acorn/)) inside 
 
 Every commit message follows [Conventional Commits](https://www.conventionalcommits.org/): `type(optional scope): description`, for example `feat: add Sage starter theme`. Use the standard types (`feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `perf`, `build`, `ci`), a lower-case type and an imperative description without a trailing full stop. Mark a breaking change with `!` after the type or a `BREAKING CHANGE:` footer.
 
+Pull request titles use the same format. For a pull request with one commit, use that commit's subject line as the title. For several commits, write one Conventional Commits title that describes the whole change.
+
 ## Local environment gotchas
 
 - MySQL is published on host port **3307**, not 3306. `DB_HOST` must be `127.0.0.1:3307` (not `localhost`, which makes PHP try a socket).
